@@ -25,14 +25,11 @@ jobs:
       run: chmod +x gradlew
     - name: Run unit tests
       run: ./gradlew :composeApp:testDebugUnitTest
-    - name: Build debug APK with Gradle
-      run: ./gradlew :composeApp:assembleDebug
-    - name: Upload debug APK artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: TV-debug
-        path: ./composeApp/build/outputs/apk/debug/composeApp-debug.apk
 
+    # Only release builds are made: minified, without logging, and never debuggable.
+    - name: Build release APK
+      if: env.HAS_RELEASE_KEY != 'true'
+      run: ./gradlew :composeApp:assembleRelease
     # Only runs where the signing key secrets exist (not for pull requests from forks).
     - name: Build signed release APK
       env:

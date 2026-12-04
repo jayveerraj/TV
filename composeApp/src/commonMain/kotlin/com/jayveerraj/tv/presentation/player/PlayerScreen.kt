@@ -109,7 +109,10 @@ fun PlayerScreen(
             controlsVisible = false
         }
     }
-    // Keeps remote control keys arriving here once the focused button disappears.
+    // Keeps remote control keys arriving here, from the start and once the focused button disappears.
+    LaunchedEffect(Unit) {
+        rootFocus.requestFocus()
+    }
     LaunchedEffect(controlsVisible) {
         if (!controlsVisible) rootFocus.requestFocus()
     }

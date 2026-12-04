@@ -18,6 +18,8 @@
     <string name="reorder">Reorder</string>
     <string name="channels">Channels</string>
     <string name="no_channels_found">No channels found</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="category">Category</string>
     <string name="add_favourite">Add to favourites</string>
     <string name="remove_favourite">Remove from favourites</string>
     <string name="add_to_community">Add to Community</string>

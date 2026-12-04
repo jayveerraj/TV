@@ -42,6 +42,7 @@ data class HomeUiState(
     val isMoreLoading: Boolean = false,
     val isMoreFailed: Boolean = false,
     val isLoaded: Boolean = false,
+    val isFiltered: Boolean = false,
 )
 
 private const val ISSUES_URL = "https://github.com/jayveerraj/TV/issues/new"
@@ -97,6 +98,7 @@ class HomeViewModel(
             isMoreLoading = tab == HomeTab.More && (more is MoreChannels.Loading || more is MoreChannels.Idle),
             isMoreFailed = tab == HomeTab.More && more is MoreChannels.Failed,
             isLoaded = true,
+            isFiltered = isFiltered,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
@@ -118,6 +120,10 @@ class HomeViewModel(
     }
 
     fun retryMore() = loadMore(force = true)
+
+    fun clearFilters() {
+        filters = filters.copy(language = null, category = null, query = "")
+    }
 
     fun openSearch() {
         isSearchActive = true

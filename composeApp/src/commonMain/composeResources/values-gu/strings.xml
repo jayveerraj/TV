@@ -18,6 +18,8 @@
     <string name="reorder">ક્રમ બદલો</string>
     <string name="channels">ચેનલો</string>
     <string name="no_channels_found">કોઈ ચેનલ મળી નથી</string>
+    <string name="clear_filters">ફિલ્ટર દૂર કરો</string>
+    <string name="category">શ્રેણી</string>
     <string name="add_favourite">મનપસંદમાં ઉમેરો</string>
     <string name="remove_favourite">મનપસંદમાંથી દૂર કરો</string>
     <string name="add_to_community">કોમ્યુનિટીમાં ઉમેરો</string>

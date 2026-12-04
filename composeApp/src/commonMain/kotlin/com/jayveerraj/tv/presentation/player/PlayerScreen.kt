@@ -1,5 +1,8 @@
 package com.jayveerraj.tv.presentation.player
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -189,31 +192,44 @@ fun PlayerScreen(
             )
 
             val showControls = controlsVisible || viewModel.state != VideoState.Playing || !viewModel.playing
-            when {
-                viewModel.state == VideoState.Failed -> FailedMessage(
+            val showPlayPause = showControls && (viewModel.state == VideoState.Playing || !viewModel.playing)
+            if (viewModel.state == VideoState.Failed) {
+                FailedMessage(
                     noInternet = viewModel.noInternet,
                     focusRetry = usingRemote,
                     onRetry = viewModel::retry,
                     modifier = Modifier.align(Alignment.Center),
                 )
-
-                showControls && (viewModel.state == VideoState.Playing || !viewModel.playing) -> PlayPauseButton(
-                    playing = viewModel.playing,
-                    focus = usingRemote,
-                    onClick = {
-                        viewModel.togglePlaying()
-                        interactions++
-                    },
+            } else {
+                AnimatedVisibility(
+                    visible = showPlayPause,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
                     modifier = Modifier.align(Alignment.Center),
-                )
-
-                viewModel.state == VideoState.Loading -> CircularProgressIndicator(
-                    color = Color.White,
-                    modifier = Modifier.align(Alignment.Center),
-                )
+                ) {
+                    PlayPauseButton(
+                        playing = viewModel.playing,
+                        focus = usingRemote,
+                        onClick = {
+                            viewModel.togglePlaying()
+                            interactions++
+                        },
+                    )
+                }
+                if (!showPlayPause && viewModel.state == VideoState.Loading) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                }
             }
 
-            if (showControls) {
+            AnimatedVisibility(
+                visible = showControls,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.align(Alignment.TopStart),
+            ) {
                 TopBar(
                     viewModel = viewModel,
                     pictureInPicture = pictureInPicture,
@@ -224,24 +240,35 @@ fun PlayerScreen(
                     },
                     onBack = { rootNavController.navigateUp() },
                     onInteraction = { interactions++ },
-                    modifier = Modifier.align(Alignment.TopStart),
                 )
-                if (viewModel.canSwitch) {
+            }
+            if (viewModel.canSwitch) {
+                AnimatedVisibility(
+                    visible = showControls,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier.align(Alignment.CenterStart),
+                ) {
                     SwitchButton(
                         onClick = {
                             viewModel.previous()
                             interactions++
                         },
                         isNext = false,
-                        modifier = Modifier.align(Alignment.CenterStart),
                     )
+                }
+                AnimatedVisibility(
+                    visible = showControls,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                ) {
                     SwitchButton(
                         onClick = {
                             viewModel.next()
                             interactions++
                         },
                         isNext = true,
-                        modifier = Modifier.align(Alignment.CenterEnd),
                     )
                 }
             }
@@ -257,14 +284,19 @@ private fun TopBar(
     onAudioMenuChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     onInteraction: () -> Unit,
-    modifier: Modifier,
 ) {
     val channel = viewModel.channel ?: return
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent)))
-            .padding(8.dp),
+            .background(
+                Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0.8f),
+                    0.6f to Color.Black.copy(alpha = 0.4f),
+                    1f to Color.Transparent,
+                )
+            )
+            .padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
@@ -384,12 +416,11 @@ private fun PlayPauseButton(
     playing: Boolean,
     focus: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier,
 ) {
     val focusRequester = remember { FocusRequester() }
     IconButton(
         onClick = onClick,
-        modifier = modifier
+        modifier = Modifier
             .focusRequester(focusRequester)
             .size(72.dp)
             .background(Color.Black.copy(alpha = 0.4f), MaterialTheme.shapes.extraLarge),
@@ -410,11 +441,10 @@ private fun PlayPauseButton(
 private fun SwitchButton(
     onClick: () -> Unit,
     isNext: Boolean,
-    modifier: Modifier,
 ) {
     IconButton(
         onClick = onClick,
-        modifier = modifier.padding(8.dp).size(56.dp).background(Color.Black.copy(alpha = 0.4f), MaterialTheme.shapes.extraLarge),
+        modifier = Modifier.padding(8.dp).size(56.dp).background(Color.Black.copy(alpha = 0.4f), MaterialTheme.shapes.extraLarge),
     ) {
         Icon(
             imageVector = if (isNext) {

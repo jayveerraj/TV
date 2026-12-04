@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.rememberAsyncImagePainter
 import com.jayveerraj.tv.data.channels.REMOTE_FILES_URL
@@ -26,12 +27,13 @@ import org.jetbrains.compose.resources.painterResource
 fun ChannelLogo(
     logoPath: String?,
     modifier: Modifier = Modifier,
+    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         if (logoPath.isNullOrBlank()) {
-            TvIcon()
+            TvIcon(iconTint)
         } else {
-            Logo(logoPath)
+            Logo(logoPath, iconTint)
         }
     }
 }
@@ -42,7 +44,7 @@ fun ChannelLogo(
  */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
-private fun Logo(logoPath: String) {
+private fun Logo(logoPath: String, iconTint: Color) {
     var source by remember(logoPath) { mutableIntStateOf(0) }
     val model = when (source) {
         0 -> Res.getUri("files/$logoPath")
@@ -50,7 +52,7 @@ private fun Logo(logoPath: String) {
         else -> null
     }
     if (model == null) {
-        TvIcon()
+        TvIcon(iconTint)
         return
     }
     val painter = rememberAsyncImagePainter(
@@ -66,11 +68,11 @@ private fun Logo(logoPath: String) {
 }
 
 @Composable
-private fun TvIcon() {
+private fun TvIcon(tint: Color) {
     Icon(
         painter = painterResource(Res.drawable.ic_tv),
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        tint = tint,
         modifier = Modifier.fillMaxHeight(0.7f),
     )
 }

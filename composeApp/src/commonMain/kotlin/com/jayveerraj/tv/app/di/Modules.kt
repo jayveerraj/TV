@@ -4,6 +4,7 @@ import com.jayveerraj.tv.app.player.PlaybackQueue
 import com.jayveerraj.tv.app.utils.AppPreferences
 import com.jayveerraj.tv.app.utils.HttpClientFactory
 import com.jayveerraj.tv.data.channels.ChannelRepository
+import com.jayveerraj.tv.presentation.favorites.FavoritesViewModel
 import com.jayveerraj.tv.presentation.home.HomeViewModel
 import com.jayveerraj.tv.presentation.player.PlayerViewModel
 import com.jayveerraj.tv.presentation.settings.SettingViewModel
@@ -22,4 +23,5 @@ val sharedModule = module {
     viewModelOf(::HomeViewModel)
     viewModelOf(::PlayerViewModel)
     viewModelOf(::SettingViewModel)
+    viewModelOf(::FavoritesViewModel)
 }

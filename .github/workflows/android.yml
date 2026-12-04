@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_RELEASE_KEY: ${{ secrets.TV_KEYSTORE_BASE64 != '' }}
 
     steps:
     - name: Clone repository
@@ -30,3 +32,22 @@ jobs:
       with:
         name: TV-debug
         path: ./composeApp/build/outputs/apk/debug/composeApp-debug.apk
+
+    # Only runs where the signing key secrets exist (not for pull requests from forks).
+    - name: Build signed release APK
+      env:
+        TV_KEYSTORE_BASE64: ${{ secrets.TV_KEYSTORE_BASE64 }}
+        TV_KEYSTORE_PASSWORD: ${{ secrets.TV_KEYSTORE_PASSWORD }}
+        TV_KEY_ALIAS: ${{ secrets.TV_KEY_ALIAS }}
+      if: env.HAS_RELEASE_KEY == 'true'
+      run: |
+        export TV_KEYSTORE_FILE="$RUNNER_TEMP/tv-release.p12"
+        echo "$TV_KEYSTORE_BASE64" | base64 --decode > "$TV_KEYSTORE_FILE"
+        ./gradlew :composeApp:assembleRelease
+        rm -f "$TV_KEYSTORE_FILE"
+    - name: Upload release APK artifact
+      if: ${{ hashFiles('composeApp/build/outputs/apk/release/composeApp-release.apk') != '' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: TV-release
+        path: ./composeApp/build/outputs/apk/release/composeApp-release.apk

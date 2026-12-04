@@ -9,8 +9,11 @@ class PlaybackQueue {
     var startIndex: Int = 0
         private set
 
+    /** "Open last channel at start" runs once per app start. */
+    var launchHandled: Boolean = false
+
     fun set(channels: List<Channel>, selected: Channel) {
-        this.channels = channels
-        startIndex = channels.indexOfFirst { it.id == selected.id }.coerceAtLeast(0)
+        this.channels = channels.ifEmpty { listOf(selected) }
+        startIndex = this.channels.indexOfFirst { it.id == selected.id }.coerceAtLeast(0)
     }
 }

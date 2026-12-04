@@ -10,9 +10,11 @@ import com.jayveerraj.tv.app.player.PlaybackQueue
 import com.jayveerraj.tv.data.channels.ChannelRepository
 import com.jayveerraj.tv.data.channels.MoreChannels
 import com.jayveerraj.tv.domain.Channel
+import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -31,6 +33,7 @@ data class HomeUiState(
     val language: String? = null,
     val categories: List<String> = emptyList(),
     val category: String? = null,
+    val recent: List<Channel> = emptyList(),
     val favorites: List<Channel> = emptyList(),
     val others: List<Channel> = emptyList(),
     val favoriteIds: Set<String> = emptySet(),
@@ -40,6 +43,8 @@ data class HomeUiState(
     val isMoreFailed: Boolean = false,
     val isLoaded: Boolean = false,
 )
+
+private const val ISSUES_URL = "https://github.com/jayveerraj/TV/issues/new"
 
 class HomeViewModel(
     private val channelRepository: ChannelRepository,
@@ -63,7 +68,8 @@ class HomeViewModel(
         val source = when (tab) {
             HomeTab.Official -> library.official
             HomeTab.Community -> library.community
-            HomeTab.More -> (more as? MoreChannels.Loaded)?.channels.orEmpty().filter { it.id !in officialIds }
+            HomeTab.More -> (more as? MoreChannels.Loaded)?.channels.orEmpty()
+                .filter { it.id !in officialIds && it.id !in library.hiddenIds }
         }
         val inLanguage = source.filter { current.language == null || it.language.contains(current.language) }
         val categories = inLanguage.groupingBy { it.category }.eachCount().entries
@@ -75,13 +81,15 @@ class HomeViewModel(
             .filter { it.matches(current.query) }
         // The More tab is for browsing and adding, so it doesn't pull favourites to the top.
         val showFavorites = tab != HomeTab.More
+        val isFiltered = current.query.isNotBlank() || current.language != null || category != null
         HomeUiState(
             tabs = tabs,
             tab = tab,
             language = current.language,
             categories = categories,
             category = category,
-            favorites = if (showFavorites) visible.filter { it.id in library.favoriteIds } else emptyList(),
+            recent = if (showFavorites && !isFiltered) library.recent else emptyList(),
+            favorites = if (showFavorites) library.sortFavorites(visible.filter { it.id in library.favoriteIds }) else emptyList(),
             others = if (showFavorites) visible.filterNot { it.id in library.favoriteIds } else visible,
             favoriteIds = library.favoriteIds,
             communityIds = library.community.mapTo(HashSet()) { it.id },
@@ -130,12 +138,44 @@ class HomeViewModel(
         playbackQueue.set(state.favorites + state.others, channel)
     }
 
+    fun openRecent(channel: Channel) {
+        playbackQueue.set(uiState.value.recent, channel)
+    }
+
+    /** Returns true when the last watched channel should start playing now ("Open last channel at start"). */
+    suspend fun prepareLaunchChannel(): Boolean {
+        if (playbackQueue.launchHandled) return false
+        playbackQueue.launchHandled = true
+        val library = channelRepository.library.first()
+        if (!library.openLastAtLaunch) return false
+        val last = library.recent.firstOrNull() ?: return false
+        val all = library.official + library.community
+        playbackQueue.set(if (all.any { it.id == last.id }) all else library.recent, last)
+        return true
+    }
+
     fun toggleFavorite(channelId: String) {
         viewModelScope.launch { channelRepository.toggleFavorite(channelId) }
     }
 
     fun toggleInCommunity(channel: Channel) {
         viewModelScope.launch { channelRepository.toggleInCommunity(channel) }
+    }
+
+    fun hide(channel: Channel) {
+        viewModelScope.launch { channelRepository.hide(channel) }
+    }
+
+    fun toggleWorking(channel: Channel) {
+        val offline = channel.id in uiState.value.offlineIds
+        viewModelScope.launch { channelRepository.setOffline(channel.id, !offline) }
+    }
+
+    /** A pre-filled GitHub issue; only opened when the user asks for it. */
+    fun reportUrl(channel: Channel): String {
+        val title = "Not working: ${channel.name}"
+        val body = "Channel: ${channel.name}\nID: ${channel.id}\nLanguage: ${channel.language}\n\nWhat happens:\n"
+        return "$ISSUES_URL?title=${title.encodeURLParameter()}&body=${body.encodeURLParameter()}"
     }
 
     private fun loadMore(force: Boolean) {

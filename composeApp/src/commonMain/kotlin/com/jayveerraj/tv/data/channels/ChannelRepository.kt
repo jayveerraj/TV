@@ -1,9 +1,11 @@
 package com.jayveerraj.tv.data.channels
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.jayveerraj.tv.domain.Channel
@@ -16,6 +18,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -25,6 +28,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -37,8 +41,9 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
  * Edit this file on GitHub to change channels on installed apps without a new release.
  * The same file is bundled into the APK as the offline fallback.
  */
-const val REMOTE_CHANNELS_URL =
-    "https://raw.githubusercontent.com/jayveerraj/TV/main/composeApp/src/commonMain/composeResources/files/channels.json"
+const val REMOTE_FILES_URL =
+    "https://raw.githubusercontent.com/jayveerraj/TV/main/composeApp/src/commonMain/composeResources/files/"
+const val REMOTE_CHANNELS_URL = REMOTE_FILES_URL + "channels.json"
 
 /** Only downloaded when "Show more channels" is turned on. */
 private val IPTV_ORG_PLAYLISTS = listOf(
@@ -50,14 +55,30 @@ private val IPTV_ORG_PLAYLISTS = listOf(
 private const val PLAYLIST_TIMEOUT_MS = 60_000L
 private const val SCAN_PARALLELISM = 8
 private const val SCAN_TIMEOUT_MS = 10_000L
+private const val MAX_RECENT = 12
 
 data class Library(
     val official: List<Channel> = emptyList(),
     val community: List<Channel> = emptyList(),
     val favoriteIds: Set<String> = emptySet(),
+    /** Favourite ids in the order the user arranged them. */
+    val favoriteOrder: List<String> = emptyList(),
     val offlineIds: Set<String> = emptySet(),
+    val hidden: List<Channel> = emptyList(),
+    /** Most recently watched first. */
+    val recent: List<Channel> = emptyList(),
     val showMore: Boolean = false,
-)
+    val autoUpdate: Boolean = true,
+    val openLastAtLaunch: Boolean = false,
+) {
+    val hiddenIds: Set<String> = hidden.mapTo(HashSet()) { it.id }
+
+    /** Favourites in the user's order; ones without a saved position go last. */
+    fun sortFavorites(channels: List<Channel>): List<Channel> {
+        val position = favoriteOrder.withIndex().associate { (index, id) -> id to index }
+        return channels.sortedBy { position[it.id] ?: Int.MAX_VALUE }
+    }
+}
 
 sealed interface MoreChannels {
     data object Idle : MoreChannels
@@ -76,10 +97,16 @@ class ChannelRepository(
     private val dataStore: DataStore<Preferences>,
 ) {
     private val cachedChannelsKey = stringPreferencesKey("cached_channels_json")
+    private val channelsEtagKey = stringPreferencesKey("cached_channels_etag")
+    private val autoUpdateKey = booleanPreferencesKey("auto_update_channels")
     private val addedChannelsKey = stringPreferencesKey("added_channels_json")
     private val removedIdsKey = stringSetPreferencesKey("removed_channel_ids")
     private val favoritesKey = stringSetPreferencesKey("favorite_channel_ids")
+    private val favoriteOrderKey = stringPreferencesKey("favorite_channel_order")
     private val offlineKey = stringSetPreferencesKey("offline_channel_ids")
+    private val hiddenKey = stringPreferencesKey("hidden_channels_json")
+    private val recentKey = stringPreferencesKey("recent_channels_json")
+    private val openLastKey = booleanPreferencesKey("open_last_at_launch")
     private val showMoreKey = booleanPreferencesKey("show_more_channels")
 
     private val bundledMutex = Mutex()
@@ -91,30 +118,40 @@ class ChannelRepository(
     private val _moreChannels = MutableStateFlow<MoreChannels>(MoreChannels.Idle)
     val moreChannels: StateFlow<MoreChannels> = _moreChannels.asStateFlow()
 
-    val library: Flow<Library> = dataStore.data.map { preferences ->
+    private val preferences: Flow<Preferences> = dataStore.data.catch { emit(emptyPreferences()) }
+
+    val library: Flow<Library> = preferences.map { preferences ->
         val picked = picked(preferences)
         val official = picked.filter { it.official }
         val officialIds = official.mapTo(HashSet()) { it.id }
         val removed = preferences[removedIdsKey].orEmpty()
-        val added = preferences[addedChannelsKey]?.let(::parseChannels).orEmpty()
+        val added = preferences.channels(addedChannelsKey)
         val community = (picked.filter { !it.official && it.id !in removed } + added)
             .filter { it.id !in officialIds }
             .distinctBy { it.id }
+        // Saved copies are replaced by the current version, so fixed links are picked up.
+        val current = (official + community).associateBy { it.id }
+        val hidden = preferences.channels(hiddenKey).map { current[it.id] ?: it }
+        val hiddenIds = hidden.mapTo(HashSet()) { it.id }
         Library(
-            official = official,
-            community = community,
+            official = official.filter { it.id !in hiddenIds },
+            community = community.filter { it.id !in hiddenIds },
             favoriteIds = preferences[favoritesKey].orEmpty(),
+            favoriteOrder = preferences.favoriteOrder(),
             offlineIds = preferences[offlineKey].orEmpty(),
+            hidden = hidden,
+            recent = preferences.channels(recentKey).map { current[it.id] ?: it }.filter { it.id !in hiddenIds },
             showMore = preferences[showMoreKey] ?: false,
+            autoUpdate = preferences[autoUpdateKey] ?: true,
+            openLastAtLaunch = preferences[openLastKey] ?: false,
         )
     }
 
-    val showMore: Flow<Boolean> = dataStore.data.map { it[showMoreKey] ?: false }
-
-    /** Fetches the latest channel list from GitHub at most once per app session. */
+    /** Fetches the latest channel list from GitHub at most once per app session, if allowed. */
     suspend fun refresh() {
         refreshMutex.withLock {
-            if (!refreshedThisSession) refreshedThisSession = downloadChannelList()
+            if (refreshedThisSession || preferences.first()[autoUpdateKey] == false) return
+            refreshedThisSession = downloadChannelList()
         }
     }
 
@@ -142,12 +179,16 @@ class ChannelRepository(
     }
 
     /**
-     * Downloads the latest channel list and checks which Official and Community channels work.
-     * Returns null when neither GitHub nor any channel could be reached (no internet).
+     * Downloads the latest channel list (when auto-update is on) and checks which Official and
+     * Community channels work. Returns null when nothing could be reached (no internet).
      */
     suspend fun scan(): ScanResult? {
         val listUpdated = refreshMutex.withLock {
-            downloadChannelList().also { if (it) refreshedThisSession = true }
+            if (preferences.first()[autoUpdateKey] == false) {
+                false
+            } else {
+                downloadChannelList().also { if (it) refreshedThisSession = true }
+            }
         }
         val library = library.first()
         val channels = library.official + library.community
@@ -174,8 +215,19 @@ class ChannelRepository(
     suspend fun toggleFavorite(channelId: String) {
         dataStore.edit { preferences ->
             val current = preferences[favoritesKey].orEmpty()
-            preferences[favoritesKey] = if (channelId in current) current - channelId else current + channelId
+            val order = preferences.favoriteOrder()
+            if (channelId in current) {
+                preferences[favoritesKey] = current - channelId
+                preferences.setFavoriteOrder(order - channelId)
+            } else {
+                preferences[favoritesKey] = current + channelId
+                preferences.setFavoriteOrder(order - channelId + channelId)
+            }
         }
+    }
+
+    suspend fun setFavoriteOrder(channelIds: List<String>) {
+        dataStore.edit { it.setFavoriteOrder(channelIds) }
     }
 
     /** Adds a channel from the More tab to Community, or takes it out again. */
@@ -187,18 +239,37 @@ class ChannelRepository(
                 val removed = preferences[removedIdsKey].orEmpty()
                 preferences[removedIdsKey] = if (channel.id in removed) removed - channel.id else removed + channel.id
             } else {
-                val added = preferences[addedChannelsKey]?.let(::parseChannels).orEmpty()
+                val added = preferences.channels(addedChannelsKey)
                 val updated = if (added.any { it.id == channel.id }) {
                     added.filterNot { it.id == channel.id }
                 } else {
                     added + channel.copy(official = false)
                 }
-                if (updated.isEmpty()) {
-                    preferences.remove(addedChannelsKey)
-                } else {
-                    preferences[addedChannelsKey] = encodeChannels(updated)
-                }
+                preferences.setChannels(addedChannelsKey, updated)
             }
+        }
+    }
+
+    suspend fun hide(channel: Channel) {
+        dataStore.edit { preferences ->
+            val hidden = preferences.channels(hiddenKey)
+            if (hidden.none { it.id == channel.id }) preferences.setChannels(hiddenKey, hidden + channel)
+        }
+    }
+
+    suspend fun unhide(channelId: String) {
+        dataStore.edit { preferences ->
+            preferences.setChannels(hiddenKey, preferences.channels(hiddenKey).filterNot { it.id == channelId })
+        }
+    }
+
+    /** Remembers [channel] as the most recently watched one. */
+    suspend fun addRecent(channel: Channel) {
+        dataStore.edit { preferences ->
+            val recent = preferences.channels(recentKey)
+            if (recent.firstOrNull()?.id == channel.id) return@edit
+            val updated = (listOf(channel) + recent.filterNot { it.id == channel.id }).take(MAX_RECENT)
+            preferences.setChannels(recentKey, updated)
         }
     }
 
@@ -206,29 +277,82 @@ class ChannelRepository(
         dataStore.edit { it[showMoreKey] = enabled }
     }
 
-    suspend fun clearUserData() {
+    suspend fun setOpenLastAtLaunch(enabled: Boolean) {
+        dataStore.edit { it[openLastKey] = enabled }
+    }
+
+    /** With auto-update off, the list built into the app is used and GitHub is never contacted for it. */
+    suspend fun setAutoUpdate(enabled: Boolean) {
         dataStore.edit { preferences ->
-            preferences.remove(favoritesKey)
-            preferences.remove(offlineKey)
-            preferences.remove(addedChannelsKey)
-            preferences.remove(removedIdsKey)
-            preferences.remove(cachedChannelsKey)
+            preferences[autoUpdateKey] = enabled
+            if (!enabled) {
+                preferences.remove(cachedChannelsKey)
+                preferences.remove(channelsEtagKey)
+            }
         }
         refreshMutex.withLock { refreshedThisSession = false }
     }
 
-    private suspend fun picked(preferences: Preferences): List<Channel> =
-        preferences[cachedChannelsKey]?.let(::parseChannels) ?: bundled()
+    suspend fun clearUserData() {
+        dataStore.edit { preferences ->
+            preferences.remove(favoritesKey)
+            preferences.remove(favoriteOrderKey)
+            preferences.remove(offlineKey)
+            preferences.remove(addedChannelsKey)
+            preferences.remove(removedIdsKey)
+            preferences.remove(hiddenKey)
+            preferences.remove(recentKey)
+            preferences.remove(cachedChannelsKey)
+            preferences.remove(channelsEtagKey)
+        }
+        refreshMutex.withLock { refreshedThisSession = false }
+    }
 
+    private fun Preferences.channels(key: Preferences.Key<String>): List<Channel> =
+        this[key]?.let(::parseChannels).orEmpty()
+
+    private fun MutablePreferences.setChannels(
+        key: Preferences.Key<String>,
+        channels: List<Channel>,
+    ) {
+        if (channels.isEmpty()) remove(key) else this[key] = encodeChannels(channels)
+    }
+
+    private fun Preferences.favoriteOrder(): List<String> =
+        this[favoriteOrderKey]?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
+
+    private fun MutablePreferences.setFavoriteOrder(ids: List<String>) {
+        if (ids.isEmpty()) remove(favoriteOrderKey) else this[favoriteOrderKey] = ids.distinct().joinToString("\n")
+    }
+
+    private suspend fun picked(preferences: Preferences): List<Channel> =
+        preferences.channels(cachedChannelsKey).ifEmpty { bundled() }
+
+    /** Returns true when the saved list is up to date with GitHub. */
     private suspend fun downloadChannelList(): Boolean =
         try {
-            val response = httpClient.get(REMOTE_CHANNELS_URL)
-            val text = if (response.status.isSuccess()) response.bodyAsText() else null
-            if (text != null && parseChannels(text) != null) {
-                dataStore.edit { it[cachedChannelsKey] = text }
-                true
-            } else {
-                false
+            val saved = preferences.first()
+            val etag = saved[channelsEtagKey]?.takeIf { saved[cachedChannelsKey] != null }
+            val response = httpClient.get(REMOTE_CHANNELS_URL) {
+                // Lets GitHub answer "not modified" instead of sending the whole list again.
+                etag?.let { header(HttpHeaders.IfNoneMatch, it) }
+            }
+            when {
+                response.status == HttpStatusCode.NotModified -> true
+                !response.status.isSuccess() -> false
+                else -> {
+                    val text = response.bodyAsText()
+                    if (parseChannels(text) != null) {
+                        val newEtag = response.headers[HttpHeaders.ETag]
+                        dataStore.edit {
+                            it[cachedChannelsKey] = text
+                            if (newEtag != null) it[channelsEtagKey] = newEtag else it.remove(channelsEtagKey)
+                        }
+                        true
+                    } else {
+                        false
+                    }
+                }
             }
         } catch (e: CancellationException) {
             throw e

@@ -14,7 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.FontWeight
 import com.jayveerraj.tv.app.theme.large
 import com.jayveerraj.tv.app.theme.medium
@@ -22,7 +22,7 @@ import com.jayveerraj.tv.app.theme.medium
 @Composable
 fun SettingItem(
     onClick: () -> Unit,
-    icon: ImageVector,
+    icon: Painter,
     title: String,
     summary: String? = null,
     trailing: @Composable (() -> Unit)? = null,
@@ -37,7 +37,7 @@ fun SettingItem(
     ) {
         Icon(
             modifier = Modifier.size(large),
-            imageVector = icon,
+            painter = icon,
             contentDescription = null,
         )
         Column(modifier = Modifier.weight(1f)) {
@@ -62,7 +62,7 @@ fun SettingItem(
 fun SettingSwitchItem(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    icon: ImageVector,
+    icon: Painter,
     title: String,
     summary: String,
 ) {

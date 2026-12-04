@@ -31,10 +31,16 @@ private val channelJson = Json {
 
 private fun String?.cleanOrNull() = this?.trim()?.takeIf { it.isNotEmpty() }
 
-private fun String.isHttpUrl() = startsWith("https://") || startsWith("http://")
+/** Only encrypted links are used; the app blocks plain http. */
+internal fun String.isHttpsUrl() = startsWith("https://")
+
+/** Logos are bundled files, so no logo server ever sees the user. */
+private fun String.isLogoPath() = startsWith(LOGO_DIR) && !contains("..")
+
+const val LOGO_DIR = "logos/"
 
 /**
- * Parses a channels.json document. Only Gujarati/Hindi/English channels with a valid
+ * Parses a channels.json document. Only Gujarati/Hindi/English channels with an https
  * stream are kept. Returns null when the document is unusable so callers can fall back
  * to another source.
  */
@@ -44,7 +50,7 @@ fun parseChannels(text: String): List<Channel>? {
     val channels = dto.channels
         .asSequence()
         .filter { it.id.isNotBlank() && it.name.isNotBlank() }
-        .filter { it.streamUrl.trim().isHttpUrl() }
+        .filter { it.streamUrl.trim().isHttpsUrl() }
         .filter { channel -> LANGUAGES.any { channel.language.contains(it, ignoreCase = true) } }
         .distinctBy { it.id.trim() }
         .map {
@@ -55,8 +61,8 @@ fun parseChannels(text: String): List<Channel>? {
                 category = it.category.cleanOrNull() ?: OTHER_CATEGORY,
                 official = it.official,
                 streamUrl = it.streamUrl.trim(),
-                backupUrl = it.backupUrl.cleanOrNull()?.takeIf { url -> url.isHttpUrl() },
-                logoUrl = it.logoUrl.cleanOrNull(),
+                backupUrl = it.backupUrl.cleanOrNull()?.takeIf { url -> url.isHttpsUrl() },
+                logoPath = it.logoUrl.cleanOrNull()?.takeIf { path -> path.isLogoPath() },
                 userAgent = it.userAgent.cleanOrNull(),
                 referrer = it.referrer.cleanOrNull(),
             )
@@ -78,7 +84,7 @@ fun encodeChannels(channels: List<Channel>): String =
                     official = it.official,
                     streamUrl = it.streamUrl,
                     backupUrl = it.backupUrl,
-                    logoUrl = it.logoUrl,
+                    logoUrl = it.logoPath,
                     userAgent = it.userAgent,
                     referrer = it.referrer,
                 )

@@ -5,9 +5,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import coil3.ImageLoader
 import com.jayveerraj.tv.app.utils.AppPreferences
 import com.jayveerraj.tv.app.utils.Theme
 import com.jayveerraj.tv.data.channels.ChannelRepository
+import com.jayveerraj.tv.data.channels.Library
 import com.jayveerraj.tv.data.channels.ScanResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -29,8 +31,14 @@ class SettingViewModel(
     private val channelRepository: ChannelRepository,
 ) : ViewModel() {
 
-    var theme by mutableStateOf<String?>(appPreferences.getThemeSync())
-        private set
+    /** Null until loaded; the splash screen stays up until then. */
+    val theme: StateFlow<String?> = appPreferences.theme
+
+    val library: StateFlow<Library> = channelRepository.library
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Library())
+
+    val dataSaver: StateFlow<Boolean> = appPreferences.dataSaver
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     var isThemeDialog by mutableStateOf(false)
         private set
@@ -38,20 +46,29 @@ class SettingViewModel(
     var isClearDataDialog by mutableStateOf(false)
         private set
 
+    var isHiddenDialog by mutableStateOf(false)
+        private set
+
     var scanState by mutableStateOf<ScanState>(ScanState.Idle)
         private set
 
-    val showMore: StateFlow<Boolean> = channelRepository.showMore
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    fun onShowMoreChange(enabled: Boolean) {
+        viewModelScope.launch { channelRepository.setShowMore(enabled) }
+    }
 
-    init {
+    fun onAutoUpdateChange(enabled: Boolean) {
         viewModelScope.launch {
-            theme = appPreferences.getTheme()
+            channelRepository.setAutoUpdate(enabled)
+            if (enabled) channelRepository.refresh()
         }
     }
 
-    fun onShowMoreChange(enabled: Boolean) {
-        viewModelScope.launch { channelRepository.setShowMore(enabled) }
+    fun onDataSaverChange(enabled: Boolean) {
+        viewModelScope.launch { appPreferences.setDataSaver(enabled) }
+    }
+
+    fun onOpenLastChange(enabled: Boolean) {
+        viewModelScope.launch { channelRepository.setOpenLastAtLaunch(enabled) }
     }
 
     fun onScanClick() {
@@ -75,19 +92,29 @@ class SettingViewModel(
         isClearDataDialog = !isClearDataDialog
     }
 
-    fun onClearDataClick() {
+    fun hiddenDialogToggle() {
+        isHiddenDialog = !isHiddenDialog
+    }
+
+    fun unhide(channelId: String) {
+        viewModelScope.launch { channelRepository.unhide(channelId) }
+    }
+
+    /** Also removes saved logo images, so nothing about past use is left behind. */
+    fun onClearDataClick(imageLoader: ImageLoader) {
         viewModelScope.launch {
             channelRepository.clearUserData()
+            withContext(Dispatchers.IO) {
+                imageLoader.memoryCache?.clear()
+                imageLoader.diskCache?.clear()
+            }
             clearDataDialogToggle()
         }
     }
 
     fun onChangeTheme(theme: Theme) {
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                appPreferences.changeThemeMode(theme.name)
-            }
-            this@SettingViewModel.theme = theme.name
+            appPreferences.changeThemeMode(theme.name)
             themeDialogToggle()
         }
     }

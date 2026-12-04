@@ -12,6 +12,10 @@ class M3uParserTest {
         https://cdn/aajtak-720.m3u8
         #EXTINF:-1 tvg-id="AajTak.in@SD" tvg-logo="https://logo/aajtak.png" group-title="News",Aaj Tak (1080p)
         https://cdn/aajtak-1080.m3u8
+        #EXTINF:-1 tvg-id="AajTak.in@SD" group-title="News",Aaj Tak (2160p)
+        http://plain/aajtak-2160.m3u8
+        #EXTINF:-1 tvg-id="ZeeAction.in@SD" group-title="Movies",Zee Action (480p)
+        http://1.2.3.4/zee-action.m3u8
         #EXTINF:-1 tvg-id="DDGirnar.in@SD" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64)" group-title="General;Culture",DD Girnar (576p)
         #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64)
         #EXTVLCOPT:http-referrer=https://example.in/
@@ -40,12 +44,12 @@ class M3uParserTest {
     }
 
     @Test
-    fun usesBestQualityStreamAndKeepsTheNextAsBackup() {
+    fun usesBestHttpsStreamKeepsTheNextAsBackupAndNoWebLogo() {
         val aajTak = parseIptvOrgPlaylists(listOf("Hindi" to hindi)).first { it.id == "AajTak.in@SD" }
 
         assertEquals("https://cdn/aajtak-1080.m3u8", aajTak.streamUrl)
         assertEquals("https://cdn/aajtak-720.m3u8", aajTak.backupUrl)
-        assertEquals("https://logo/aajtak.png", aajTak.logoUrl)
+        assertNull(aajTak.logoPath)
     }
 
     @Test

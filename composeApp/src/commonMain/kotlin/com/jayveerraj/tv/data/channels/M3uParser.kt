@@ -58,8 +58,8 @@ internal fun parseM3u(text: String): List<M3uEntry> {
 
 /**
  * Turns iptv-org playlists (one per language) into Indian channels. A channel listed in several
- * playlists gets all their languages; when a channel has several streams, the highest quality one
- * is used and the next one becomes the backup.
+ * playlists gets all their languages; when a channel has several https streams, the highest quality
+ * one is used and the next one becomes the backup. Plain http streams are dropped.
  */
 fun parseIptvOrgPlaylists(playlists: List<Pair<String, String>>): List<Channel> {
     val streams = LinkedHashMap<String, MutableList<M3uEntry>>()
@@ -67,7 +67,7 @@ fun parseIptvOrgPlaylists(playlists: List<Pair<String, String>>): List<Channel> 
     for ((language, text) in playlists) {
         for (entry in parseM3u(text)) {
             val id = entry.attributes["tvg-id"]?.trim().orEmpty()
-            if (!indianIdRegex.containsMatchIn(id)) continue
+            if (!indianIdRegex.containsMatchIn(id) || !entry.url.isHttpsUrl()) continue
             streams.getOrPut(id) { mutableListOf() } += entry
             val channelLanguages = languages.getOrPut(id) { mutableListOf() }
             if (language !in channelLanguages) channelLanguages += language
@@ -88,7 +88,8 @@ fun parseIptvOrgPlaylists(playlists: List<Pair<String, String>>): List<Channel> 
             official = false,
             streamUrl = best.url,
             backupUrl = ranked.getOrNull(1)?.url,
-            logoUrl = best.attributes["tvg-logo"]?.takeIf { it.isNotBlank() },
+            // iptv-org logos live on many third-party servers, so they are not loaded.
+            logoPath = null,
             userAgent = best.userAgent?.takeIf { it.isNotBlank() },
             referrer = best.referrer?.takeIf { it.isNotBlank() },
         )

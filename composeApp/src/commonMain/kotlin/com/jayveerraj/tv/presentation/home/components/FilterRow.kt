@@ -20,6 +20,7 @@ fun FilterRow(
     allLabel: String,
     onSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
+    label: @Composable (String) -> String = { it },
 ) {
     LazyRow(
         modifier = modifier,
@@ -37,7 +38,7 @@ fun FilterRow(
             FilterChip(
                 selected = selected == option,
                 onClick = { onSelect(option) },
-                label = { Text(option) },
+                label = { Text(label(option)) },
             )
         }
     }

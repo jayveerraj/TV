@@ -8,52 +8,61 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.rememberAsyncImagePainter
+import com.jayveerraj.tv.data.channels.REMOTE_FILES_URL
 import com.jayveerraj.tv.resources.Res
 import com.jayveerraj.tv.resources.ic_tv
+import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
 
 /** Channel logo, or a TV icon when there is no logo or it can't be loaded. */
 @Composable
 fun ChannelLogo(
-    logoUrl: String?,
+    logoPath: String?,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        if (logoUrl.isNullOrBlank()) {
+        if (logoPath.isNullOrBlank()) {
             TvIcon()
         } else {
-            RemoteLogo(logoUrl)
+            Logo(logoPath)
         }
     }
 }
 
+/**
+ * Logos are built into the app. Only a channel added to the list after this version was released
+ * gets its logo from the app's own GitHub repository; no other server is ever contacted for logos.
+ */
+@OptIn(ExperimentalResourceApi::class)
 @Composable
-private fun RemoteLogo(logoUrl: String) {
-    var failed by remember(logoUrl) { mutableStateOf(false) }
-    val painter = rememberAsyncImagePainter(
-        model = logoUrl,
-        onSuccess = {
-            failed = it.painter.intrinsicSize.width <= 1 || it.painter.intrinsicSize.height <= 1
-        },
-        onError = { failed = true },
-    )
-    if (failed) {
-        TvIcon()
-    } else {
-        Image(
-            painter = painter,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Fit,
-        )
+private fun Logo(logoPath: String) {
+    var source by remember(logoPath) { mutableIntStateOf(0) }
+    val model = when (source) {
+        0 -> Res.getUri("files/$logoPath")
+        1 -> REMOTE_FILES_URL + logoPath
+        else -> null
     }
+    if (model == null) {
+        TvIcon()
+        return
+    }
+    val painter = rememberAsyncImagePainter(
+        model = model,
+        onError = { source++ },
+    )
+    Image(
+        painter = painter,
+        contentDescription = null,
+        modifier = Modifier.fillMaxSize(),
+        contentScale = ContentScale.Fit,
+    )
 }
 
 @Composable

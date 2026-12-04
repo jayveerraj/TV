@@ -14,7 +14,8 @@ data class Channel(
     val official: Boolean,
     val streamUrl: String,
     val backupUrl: String? = null,
-    val logoUrl: String? = null,
+    /** Logo file inside composeResources/files, e.g. "logos/ddnews.in_sd.webp". Never a web address. */
+    val logoPath: String? = null,
     val userAgent: String? = null,
     val referrer: String? = null,
 ) {

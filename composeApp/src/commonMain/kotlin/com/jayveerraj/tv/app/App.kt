@@ -1,6 +1,8 @@
 package com.jayveerraj.tv.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jayveerraj.tv.app.navigation.NavigationScreenRoot
 import com.jayveerraj.tv.app.theme.AppTheme
 import com.jayveerraj.tv.presentation.settings.SettingViewModel
@@ -11,7 +13,8 @@ import org.koin.compose.viewmodel.koinViewModel
 fun App() {
     KoinContext {
         val settingViewModel = koinViewModel<SettingViewModel>()
-        AppTheme(settingViewModel.theme) {
+        val theme by settingViewModel.theme.collectAsStateWithLifecycle()
+        AppTheme(theme) {
             NavigationScreenRoot(
                 settingViewModel = settingViewModel
             )

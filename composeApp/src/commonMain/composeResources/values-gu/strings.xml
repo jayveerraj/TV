@@ -1,0 +1,107 @@
+<resources>
+    <string name="app_name">TV</string>
+
+    <!--Home-->
+    <string name="tab_official">સત્તાવાર</string>
+    <string name="tab_community">કોમ્યુનિટી</string>
+    <string name="tab_more">વધુ</string>
+    <string name="all">બધી</string>
+    <string name="lang_gujarati">ગુજરાતી</string>
+    <string name="lang_hindi">હિન્દી</string>
+    <string name="lang_english">અંગ્રેજી</string>
+    <string name="settings">સેટિંગ્સ</string>
+    <string name="search">શોધો</string>
+    <string name="search_channels">ચેનલ શોધો</string>
+    <string name="close_search">શોધ બંધ કરો</string>
+    <string name="recently_watched">તાજેતરમાં જોયેલી</string>
+    <string name="favourites">મનપસંદ</string>
+    <string name="reorder">ક્રમ બદલો</string>
+    <string name="channels">ચેનલો</string>
+    <string name="no_channels_found">કોઈ ચેનલ મળી નથી</string>
+    <string name="add_favourite">મનપસંદમાં ઉમેરો</string>
+    <string name="remove_favourite">મનપસંદમાંથી દૂર કરો</string>
+    <string name="add_to_community">કોમ્યુનિટીમાં ઉમેરો</string>
+    <string name="remove_from_community">કોમ્યુનિટીમાંથી દૂર કરો</string>
+    <string name="hide_channel">ચેનલ છુપાવો</string>
+    <string name="mark_not_working">ચાલતી નથી તરીકે ચિહ્નિત કરો</string>
+    <string name="mark_working">ચાલે છે તરીકે ચિહ્નિત કરો</string>
+    <string name="report_channel">GitHub પર જાણ કરો</string>
+    <string name="not_working">ચાલતી નથી</string>
+    <string name="more_loading">iptv-org માંથી ચેનલો લોડ થઈ રહી છે…</string>
+    <string name="more_failed">ચેનલ યાદી લોડ થઈ શકી નહીં. ઇન્ટરનેટ તપાસો અને ફરી પ્રયાસ કરો.</string>
+    <string name="retry">ફરી પ્રયાસ કરો</string>
+
+    <!--Player-->
+    <string name="go_back">પાછા જાઓ</string>
+    <string name="previous_channel">પાછલી ચેનલ</string>
+    <string name="next_channel">આગલી ચેનલ</string>
+    <string name="play">ચલાવો</string>
+    <string name="pause">થોભાવો</string>
+    <string name="resize_fit">ફિટ</string>
+    <string name="resize_fill">ખેંચો</string>
+    <string name="resize_zoom">ઝૂમ</string>
+    <string name="picture_in_picture">પિક્ચર-ઇન-પિક્ચર</string>
+    <string name="audio_track">ઓડિયો ટ્રેક</string>
+    <string name="audio_track_n">ઓડિયો %1$d</string>
+    <string name="player_not_working">આ ચેનલ અત્યારે ચાલતી નથી.</string>
+    <string name="player_no_internet">ઇન્ટરનેટ કનેક્શન નથી. તમે ફરી ઓનલાઇન થશો ત્યારે ચેનલ આપમેળે ફરી શરૂ થશે.</string>
+
+    <!--Favourites-->
+    <string name="reorder_favourites">મનપસંદનો ક્રમ બદલો</string>
+    <string name="reorder_hint">હોમ સ્ક્રીન પર તમારી મનપસંદ ચેનલોનો ક્રમ બદલવા ☰ હેન્ડલ ખેંચો અથવા તીરનો ઉપયોગ કરો.</string>
+    <string name="move_up">ઉપર ખસેડો</string>
+    <string name="move_down">નીચે ખસેડો</string>
+
+    <!--Settings-->
+    <string name="setting">સેટિંગ્સ</string>
+    <string name="show_more">વધુ ચેનલો બતાવો</string>
+    <string name="show_more_summary">iptv-org ની દરેક ભારતીય ગુજરાતી, હિન્દી અને અંગ્રેજી ચેનલ સાથે “વધુ” ટેબ ઉમેરે છે. ચેનલને કોમ્યુનિટીમાં ઉમેરવા તેના પર + દબાવો.</string>
+    <string name="auto_update">ચેનલ યાદી આપમેળે અપડેટ કરો</string>
+    <string name="auto_update_summary">એપ શરૂ થાય ત્યારે GitHub પરથી નવી ચેનલ યાદી મેળવે છે. બંધ હોય ત્યારે એપમાં રહેલી યાદી વપરાય છે.</string>
+    <string name="scan_channels">ચેનલો તપાસો</string>
+    <string name="scan_channels_summary">સત્તાવાર અને કોમ્યુનિટી ચેનલોમાંથી કઈ અત્યારે ચાલે છે તે શોધે છે.</string>
+    <string name="data_saver">ડેટા સેવર</string>
+    <string name="data_saver_summary">મોબાઇલ ડેટા પર વીડિયોને 480p સુધી મર્યાદિત કરે છે.</string>
+    <string name="open_last">શરૂઆતમાં છેલ્લી ચેનલ ખોલો</string>
+    <string name="open_last_summary">એપ ખૂલતાં જ તમે છેલ્લે જોયેલી ચેનલ શરૂ કરે છે.</string>
+    <string name="hidden_channels">છુપાવેલી ચેનલો</string>
+    <string name="hidden_channels_summary">%1$d છુપાવેલી. ફરી બતાવવા દબાવો.</string>
+    <string name="hidden_channels_none">કોઈ ચેનલ છુપાવેલી નથી. ચેનલ છુપાવવા તેને લાંબો સમય દબાવો અને “ચેનલ છુપાવો” પસંદ કરો.</string>
+    <string name="unhide">બતાવો</string>
+    <string name="theme">થીમ</string>
+    <string name="dark_mode">ડાર્ક</string>
+    <string name="light_mode">લાઇટ</string>
+    <string name="system_default">ફોન મુજબ</string>
+    <string name="choose_a_theme">થીમ પસંદ કરો</string>
+    <string name="cancel">રદ કરો</string>
+    <string name="apply">લાગુ કરો</string>
+    <string name="delete">સાફ કરો</string>
+    <string name="clear_data">ડેટા સાફ કરો</string>
+    <string name="clear_data_title">ડેટા સાફ કરવો છે?</string>
+    <string name="clear_data_warning">આ તમારી મનપસંદ, તાજેતરમાં જોયેલી અને છુપાવેલી ચેનલો, કોમ્યુનિટીમાં ઉમેરેલી કે દૂર કરેલી ચેનલો, સાચવેલી ચેનલ તપાસ અને સાચવેલી છબીઓ દૂર કરે છે.</string>
+    <string name="close">બંધ કરો</string>
+    <string name="scan_checking">કઈ ચેનલો ચાલે છે તે તપાસી રહ્યા છીએ…</string>
+    <string name="scan_no_internet">કનેક્ટ થઈ શક્યું નહીં. ઇન્ટરનેટ તપાસો અને ફરી પ્રયાસ કરો.</string>
+    <string name="scan_result">%2$d માંથી %1$d ચેનલો ચાલે છે.</string>
+    <string name="scan_all_ok">બધી ચેનલો ચાલે છે.</string>
+    <string name="scan_not_responding">અત્યારે ચાલતી નથી: %1$s</string>
+    <string name="about_privacy">વિશે અને ગોપનીયતા</string>
+    <string name="about_privacy_summary">એપ ક્યાં કનેક્ટ થાય છે અને શું સાચવે છે.</string>
+
+    <!--About & privacy-->
+    <string name="privacy_intro">TV માં કોઈ જાહેરાત, ટ્રેકિંગ, એકાઉન્ટ કે એનાલિટિક્સ નથી. તમારા વિશે કે તમે શું જુઓ છો તે વિશે કંઈ એકત્ર કરાતું નથી કે ક્યાંય મોકલાતું નથી.</string>
+    <string name="privacy_connections_title">એપ ક્યાં કનેક્ટ થાય છે</string>
+    <string name="privacy_github">GitHub (raw.githubusercontent.com): એપ શરૂ થાય ત્યારે ચેનલ યાદી, ફક્ત “ચેનલ યાદી આપમેળે અપડેટ કરો” ચાલુ હોય ત્યારે, અને આ વર્ઝન પછી ઉમેરાયેલી ચેનલોના લોગો.</string>
+    <string name="privacy_streams">ચેનલનું પોતાનું વીડિયો સર્વર: ફક્ત તમે જે ચેનલ જુઓ છો તેના માટે, અને “ચેનલો તપાસો” વાપરો ત્યારે દરેક ચેનલ માટે.</string>
+    <string name="privacy_iptv_org">iptv-org.github.io: સંપૂર્ણ ચેનલ યાદી, ફક્ત “વધુ ચેનલો બતાવો” ચાલુ હોય ત્યારે.</string>
+    <string name="privacy_report">github.com: ફક્ત તમે “GitHub પર જાણ કરો” કે “સોર્સ કોડ” પસંદ કરો ત્યારે, તમારા બ્રાઉઝરમાં.</string>
+    <string name="privacy_logos">ચેનલ લોગો એપમાં જ સામેલ છે, તેથી લોગો વેબસાઇટનો ક્યારેય સંપર્ક થતો નથી.</string>
+    <string name="privacy_https">ફક્ત એન્ક્રિપ્ટેડ (https) કનેક્શનની જ મંજૂરી છે.</string>
+    <string name="privacy_storage_title">શું સાચવાય છે</string>
+    <string name="privacy_storage">મનપસંદ, તાજેતરમાં જોયેલી અને છુપાવેલી ચેનલો અને સેટિંગ્સ ફક્ત આ ડિવાઇસ પર સાચવાય છે. તેની ક્યારેય Google Drive કે અન્ય કોઈ બેકઅપમાં નકલ થતી નથી. સેટિંગ્સમાં “ડેટા સાફ કરો” તેને દૂર કરે છે.</string>
+    <string name="privacy_permissions_title">પરવાનગીઓ</string>
+    <string name="privacy_permissions">ઇન્ટરનેટ, ચેનલો ચલાવવા માટે, અને નેટવર્ક સ્થિતિ, તમે ઓનલાઇન છો કે મોબાઇલ ડેટા પર છો તે જાણવા માટે (ડેટા સેવર માટે). બીજી કોઈ પરવાનગી નથી.</string>
+    <string name="licences_title">લાયસન્સ</string>
+    <string name="licences_text">ફોન્ટ: Ek Type ના Mukta અને Mukta Vaani, SIL Open Font License 1.1. OneDroid ના RadioWave (GPL-3.0) પર આધારિત. ચેનલ લિંક iptv-org દ્વારા એકત્ર કરાયેલી.</string>
+    <string name="source_code">સોર્સ કોડ</string>
+</resources>

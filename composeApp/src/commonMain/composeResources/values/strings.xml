@@ -6,17 +6,26 @@
     <string name="tab_community">Community</string>
     <string name="tab_more">More</string>
     <string name="all">All</string>
+    <string name="lang_gujarati">Gujarati</string>
+    <string name="lang_hindi">Hindi</string>
+    <string name="lang_english">English</string>
     <string name="settings">Settings</string>
     <string name="search">Search</string>
     <string name="search_channels">Search channels</string>
     <string name="close_search">Close search</string>
+    <string name="recently_watched">Recently watched</string>
     <string name="favourites">Favourites</string>
+    <string name="reorder">Reorder</string>
     <string name="channels">Channels</string>
     <string name="no_channels_found">No channels found</string>
     <string name="add_favourite">Add to favourites</string>
     <string name="remove_favourite">Remove from favourites</string>
     <string name="add_to_community">Add to Community</string>
     <string name="remove_from_community">Remove from Community</string>
+    <string name="hide_channel">Hide channel</string>
+    <string name="mark_not_working">Mark as not working</string>
+    <string name="mark_working">Mark as working</string>
+    <string name="report_channel">Report on GitHub</string>
     <string name="not_working">Not working</string>
     <string name="more_loading">Loading channels from iptv-org…</string>
     <string name="more_failed">Could not load the channel list. Check the internet and try again.</string>
@@ -26,14 +35,39 @@
     <string name="go_back">Go back</string>
     <string name="previous_channel">Previous channel</string>
     <string name="next_channel">Next channel</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="resize_fit">Fit</string>
+    <string name="resize_fill">Stretch</string>
+    <string name="resize_zoom">Zoom</string>
+    <string name="picture_in_picture">Picture-in-picture</string>
+    <string name="audio_track">Audio track</string>
+    <string name="audio_track_n">Audio %1$d</string>
     <string name="player_not_working">This channel is not working right now.</string>
+    <string name="player_no_internet">No internet connection. The channel will start again by itself when you are back online.</string>
+
+    <!--Favourites-->
+    <string name="reorder_favourites">Reorder favourites</string>
+    <string name="reorder_hint">Drag the ☰ handle, or use the arrows, to change the order of your favourites on the home screen.</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
 
     <!--Settings-->
     <string name="setting">Settings</string>
     <string name="show_more">Show more channels</string>
     <string name="show_more_summary">Adds a More tab with every Indian Gujarati, Hindi and English channel from iptv-org. Tap + on a channel to add it to Community.</string>
+    <string name="auto_update">Update channel list automatically</string>
+    <string name="auto_update_summary">Gets the latest channel list from GitHub when the app starts. When off, the list built into the app is used.</string>
     <string name="scan_channels">Check channels</string>
     <string name="scan_channels_summary">Finds which Official and Community channels are working right now.</string>
+    <string name="data_saver">Data saver</string>
+    <string name="data_saver_summary">Limits video to 480p on mobile data.</string>
+    <string name="open_last">Open last channel at start</string>
+    <string name="open_last_summary">Starts the channel you watched last as soon as the app opens.</string>
+    <string name="hidden_channels">Hidden channels</string>
+    <string name="hidden_channels_summary">%1$d hidden. Tap to show them again.</string>
+    <string name="hidden_channels_none">No hidden channels. Long-press a channel and choose Hide channel to hide it.</string>
+    <string name="unhide">Show</string>
     <string name="theme">Theme</string>
     <string name="dark_mode">Dark</string>
     <string name="light_mode">Light</string>
@@ -44,11 +78,30 @@
     <string name="delete">Clear</string>
     <string name="clear_data">Clear data</string>
     <string name="clear_data_title">Clear data?</string>
-    <string name="clear_data_warning">This removes your favourites, the channels you added to or removed from Community, and the saved channel checks.</string>
+    <string name="clear_data_warning">This removes your favourites, recently watched and hidden channels, the channels you added to or removed from Community, the saved channel checks and saved images.</string>
     <string name="close">Close</string>
-    <string name="scan_checking">Getting the latest channel list and checking which channels are working…</string>
+    <string name="scan_checking">Checking which channels are working…</string>
     <string name="scan_no_internet">Could not connect. Check the internet and try again.</string>
     <string name="scan_result">%1$d of %2$d channels are working.</string>
     <string name="scan_all_ok">All channels are working.</string>
     <string name="scan_not_responding">Not working right now: %1$s</string>
+    <string name="about_privacy">About &amp; privacy</string>
+    <string name="about_privacy_summary">What the app connects to and what it stores.</string>
+
+    <!--About & privacy-->
+    <string name="privacy_intro">TV has no ads, no tracking, no accounts and no analytics. Nothing about you or what you watch is collected or sent anywhere.</string>
+    <string name="privacy_connections_title">What the app connects to</string>
+    <string name="privacy_github">GitHub (raw.githubusercontent.com): the channel list when the app starts, only if “Update channel list automatically” is on, and logos of channels added after this version.</string>
+    <string name="privacy_streams">The channel’s own video server: only for the channel you are watching, and for each channel when you use “Check channels”.</string>
+    <string name="privacy_iptv_org">iptv-org.github.io: the full channel list, only when “Show more channels” is on.</string>
+    <string name="privacy_report">github.com: only when you choose “Report on GitHub” or “Source code”, in your browser.</string>
+    <string name="privacy_logos">Channel logos are built into the app, so logo websites are never contacted.</string>
+    <string name="privacy_https">Only encrypted (https) connections are allowed.</string>
+    <string name="privacy_storage_title">What is stored</string>
+    <string name="privacy_storage">Favourites, recently watched and hidden channels, and settings are stored only on this device. They are never copied to Google Drive or any other backup. Clear data in Settings removes them.</string>
+    <string name="privacy_permissions_title">Permissions</string>
+    <string name="privacy_permissions">Internet, to play channels, and network state, to know whether you are online and on mobile data (for Data saver). No other permissions.</string>
+    <string name="licences_title">Licences</string>
+    <string name="licences_text">Fonts: Mukta and Mukta Vaani by Ek Type, SIL Open Font License 1.1. Based on RadioWave by OneDroid (GPL-3.0). Channel links collected by iptv-org.</string>
+    <string name="source_code">Source code</string>
 </resources>

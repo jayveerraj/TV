@@ -36,3 +36,4 @@ google-services.json
 
 # Excel lock files
 ~$*
+*.xlsx

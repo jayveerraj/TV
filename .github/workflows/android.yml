@@ -1,0 +1,32 @@
+name: Android Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Clone repository
+      uses: actions/checkout@v4
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: "17"
+        distribution: "temurin"
+        cache: gradle
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+    - name: Run unit tests
+      run: ./gradlew :composeApp:testDebugUnitTest
+    - name: Build debug APK with Gradle
+      run: ./gradlew :composeApp:assembleDebug
+    - name: Upload debug APK artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: TV-debug
+        path: ./composeApp/build/outputs/apk/debug/composeApp-debug.apk

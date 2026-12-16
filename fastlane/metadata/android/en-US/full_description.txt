@@ -1,0 +1,33 @@
+A minimal, privacy-first live TV app for Android phones and Android TV, with Indian channels in Gujarati, Hindi and English. Built the same way as the Radio app (Kotlin, Compose Multiplatform, Media3).
+Based on the Radio app, which is based on RadioWave by OneDroid (GPL-3.0).
+
+<b>Privacy</b>
+<ul>
+<li>No ads, no tracking, no analytics, no accounts, no logging.</li>
+<li>Only two permissions: internet, and network state (to know whether you are online and on mobile data).</li>
+<li>Only encrypted (https) connections. Channels that only offer plain http are not included.</li>
+<li>Channel logos are bundled with the app, so logo websites are never contacted. Channels in the More tab show a TV icon instead of their logo.</li>
+<li>Favourites, history and settings stay on the device; Android backup (Google Drive and device transfer) is turned off.</li>
+<li>The app only connects to: GitHub for the channel list (can be turned off in Settings), the stream of the channel you watch, and iptv-org only when <b>Show more channels</b> is on. Settings → <b>About &amp; privacy</b> lists this inside the app.</li>
+</ul>
+
+<b>Features</b>
+<ul>
+<li><b>Official</b> tab: Doordarshan and news channels that are officially free to watch.</li>
+<li><b>Community</b> tab: other channels hand-picked from the public iptv-org list.</li>
+<li>Filter by language and by category, and search.</li>
+<li><b>Recently watched</b> row, and <b>Favourites</b> at the top in your own order (Reorder).</li>
+<li>Long-press a channel (or press Menu on a remote) to favourite it, hide it, mark it as working or not working, or report it on GitHub.</li>
+<li>Full-screen player: tap to show controls, play/pause, previous/next channel, Fit/Stretch/Zoom, audio track choice when a stream has several, picture-in-picture, and swipe up/down on the left for brightness and on the right for volume.</li>
+<li>Pauses for phone calls and when headphones are unplugged; retries by itself after short network drops and starts again when the internet comes back. Switches to the backup stream when the main one fails.</li>
+<li>Channels that fail to play while online are marked "Not working" until they play again.</li>
+<li>Android TV / Fire TV: shows in the TV launcher, works with the remote (channel up/down, play/pause, left/right to switch channels).</li>
+<li>English, Gujarati and Hindi app text (follows the phone language; on Android 13+ it can be chosen per app in system settings).</li>
+<li>Settings: - <b>Show more channels</b> (off by default): adds a <b>More</b> tab with every Indian Gujarati/Hindi/English https channel from iptv-org. Tap <b>+</b> to add a channel to Community. - <b>Update channel list automatically</b> (on by default). - <b>Check channels</b>: checks which channels are working. - <b>Data saver</b> (on by default): limits video to 480p on mobile data. - <b>Open last channel at start</b>. - <b>Hidden channels</b>, <b>Theme</b>, <b>Clear data</b> and <b>About &amp; privacy</b>.</li>
+</ul>
+
+<b>Licences</b>
+App: GPL-3.0 (see LICENSE). Fonts: Mukta and Mukta Vaani by Ek Type, SIL Open Font License 1.1 (see licenses).
+
+<b>Note</b>
+The Community and More tabs use links collected by iptv-org. Many of them are not published by the channels themselves and can stop working at any time. Keep the app for personal use.

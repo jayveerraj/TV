@@ -64,8 +64,9 @@ android {
         applicationId = "com.jayveerraj.tv"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        // Each CI build gets a higher number, so a new APK installs as an update over the old one.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionName = "1.0.$versionCode"
     }
     packaging {
         resources {

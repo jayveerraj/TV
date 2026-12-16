@@ -6,8 +6,20 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # Kotlin updates often need matching plugin and library versions, so they come on their own.
+      kotlin:
+        patterns: ["org.jetbrains.kotlin*"]
+      # Major versions come as separate pull requests, so one breaking update doesn't hold back the others.
       gradle-dependencies:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # AGP 9 doesn't support com.android.application together with Kotlin Multiplatform in one module;
+      # remove this after moving the Android app into its own module.
+      - dependency-name: "com.android.application"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "com.android.tools.build:gradle"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

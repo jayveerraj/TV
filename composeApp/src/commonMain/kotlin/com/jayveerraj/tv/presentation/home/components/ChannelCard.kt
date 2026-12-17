@@ -1,12 +1,18 @@
 package com.jayveerraj.tv.presentation.home.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -36,17 +42,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,6 +71,7 @@ import com.jayveerraj.tv.resources.not_working
 import com.jayveerraj.tv.resources.remove_favourite
 import com.jayveerraj.tv.resources.remove_from_community
 import com.jayveerraj.tv.resources.report_channel
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 private val FavouriteRed = Color(0xFFE53935)
@@ -70,6 +80,9 @@ private val FavouriteRed = Color(0xFFE53935)
 private val LogoBackground = Color(0xFFF1F3F4)
 private val LogoIconTint = Color(0xFF5F6368)
 private const val FOCUSED_SCALE = 1.06f
+private const val PRESSED_SCALE = 0.96f
+private const val ACTION_POP_SCALE = 0.6f
+private val RecentCardWidth = 168.dp
 
 enum class CardAction { Favorite, Community }
 
@@ -94,7 +107,8 @@ fun ChannelCard(
     var menuOpen by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    FocusCard(focused = focused, modifier = modifier.fillMaxWidth()) {
+    val pressed by interactionSource.collectIsPressedAsState()
+    FocusCard(focused = focused, pressed = pressed, modifier = modifier.fillMaxWidth()) {
         Box {
             FocusableArea(
                 interactionSource = interactionSource,
@@ -169,7 +183,8 @@ fun RecentChannelCard(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    FocusCard(focused = focused, modifier = modifier.width(140.dp)) {
+    val pressed by interactionSource.collectIsPressedAsState()
+    FocusCard(focused = focused, pressed = pressed, modifier = modifier.width(RecentCardWidth)) {
         FocusableArea(interactionSource = interactionSource, onClick = onClick, onLongClick = null) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 LogoFrame(logoPath = channel.logoPath) {
@@ -197,14 +212,28 @@ fun RecentChannelCard(
     }
 }
 
-/** Card that grows and gets an outline when selected with a TV remote or keyboard. */
+/** Card that grows and gets an outline when selected with a TV remote or keyboard, and shrinks a little when pressed. */
 @Composable
 private fun FocusCard(
     focused: Boolean,
+    pressed: Boolean,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
-    val scale by animateFloatAsState(if (focused) FOCUSED_SCALE else 1f, label = "focusScale")
+    val scale by animateFloatAsState(
+        targetValue = when {
+            pressed -> PRESSED_SCALE
+            focused -> FOCUSED_SCALE
+            else -> 1f
+        },
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "cardScale",
+    )
+    val borderWidth by animateDpAsState(if (focused) 3.dp else 0.dp, label = "focusBorderWidth")
+    val borderColor by animateColorAsState(
+        targetValue = MaterialTheme.colorScheme.primary.copy(alpha = if (focused) 1f else 0f),
+        label = "focusBorderColor",
+    )
     val shape = CardDefaults.shape
     Card(
         modifier = modifier
@@ -213,7 +242,7 @@ private fun FocusCard(
                 scaleX = scale
                 scaleY = scale
             }
-            .then(if (focused) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, shape) else Modifier),
+            .border(borderWidth, borderColor, shape),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = if (focused) 8.dp else 0.dp),
@@ -263,10 +292,30 @@ private fun ActionButton(
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
-    IconButton(onClick = onClick, modifier = modifier) {
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val iconScale = remember { Animatable(1f) }
+    IconButton(
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            onClick()
+            scope.launch {
+                iconScale.snapTo(ACTION_POP_SCALE)
+                iconScale.animateTo(
+                    targetValue = 1f,
+                    animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium),
+                )
+            }
+        },
+        modifier = modifier,
+    ) {
         Box(
             modifier = Modifier
                 .size(32.dp)
+                .graphicsLayer {
+                    scaleX = iconScale.value
+                    scaleY = iconScale.value
+                }
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {

@@ -19,7 +19,12 @@ fun NavGraphBuilder.navGraphBuilder(
             rootNavController = rootNavController
         )
     }
-    composable<Route.Player> {
+    composable<Route.Player>(
+        enterTransition = { playerEnter() },
+        exitTransition = { playerExit() },
+        popEnterTransition = { playerReturn() },
+        popExitTransition = { playerExit() },
+    ) {
         PlayerScreen(
             rootNavController = rootNavController
         )

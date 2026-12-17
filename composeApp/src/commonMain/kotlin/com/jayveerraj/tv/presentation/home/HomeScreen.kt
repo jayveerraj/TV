@@ -1,5 +1,10 @@
 package com.jayveerraj.tv.presentation.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -56,7 +61,9 @@ import com.jayveerraj.tv.resources.Res
 import com.jayveerraj.tv.resources.all
 import com.jayveerraj.tv.resources.channels
 import com.jayveerraj.tv.resources.clear_filters
+import com.jayveerraj.tv.resources.continue_watching
 import com.jayveerraj.tv.resources.favourites
+import com.jayveerraj.tv.resources.ic_history
 import com.jayveerraj.tv.resources.ic_tv
 import com.jayveerraj.tv.resources.lang_english
 import com.jayveerraj.tv.resources.lang_gujarati
@@ -64,7 +71,6 @@ import com.jayveerraj.tv.resources.lang_hindi
 import com.jayveerraj.tv.resources.more_failed
 import com.jayveerraj.tv.resources.more_loading
 import com.jayveerraj.tv.resources.no_channels_found
-import com.jayveerraj.tv.resources.recently_watched
 import com.jayveerraj.tv.resources.reorder
 import com.jayveerraj.tv.resources.retry
 import com.jayveerraj.tv.resources.tab_community
@@ -77,6 +83,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 private val GridPadding = 12.dp
 private const val SKELETON_COUNT = 12
+private const val TAB_FADE_MS = 180
 
 @Composable
 fun HomeScreen(
@@ -117,31 +124,38 @@ fun HomeScreen(
                     )
                 }
             }
-            ChannelGrid(
-                uiState = uiState,
-                onLanguageSelect = viewModel::selectLanguage,
-                onCategorySelect = viewModel::selectCategory,
-                onClearFilters = viewModel::clearFilters,
-                onRetryMore = viewModel::retryMore,
-                onOpen = { channel ->
-                    viewModel.open(channel)
-                    rootNavController.navigate(Route.Player)
-                },
-                onOpenRecent = { channel ->
-                    viewModel.openRecent(channel)
-                    rootNavController.navigate(Route.Player)
-                },
-                onReorder = { rootNavController.navigate(Route.Favorites) },
-                onFavoriteClick = viewModel::toggleFavorite,
-                onCommunityClick = viewModel::toggleInCommunity,
-                menuFor = { channel ->
-                    ChannelMenu(
-                        onHide = { viewModel.hide(channel) },
-                        onToggleWorking = { viewModel.toggleWorking(channel) },
-                        onReport = { uriHandler.openUri(viewModel.reportUrl(channel)) },
-                    )
-                },
-            )
+            AnimatedContent(
+                targetState = uiState,
+                contentKey = { it.tab },
+                transitionSpec = { fadeIn(tween(TAB_FADE_MS)) togetherWith fadeOut(tween(TAB_FADE_MS)) },
+                label = "tabContent",
+            ) { tabState ->
+                ChannelGrid(
+                    uiState = tabState,
+                    onLanguageSelect = viewModel::selectLanguage,
+                    onCategorySelect = viewModel::selectCategory,
+                    onClearFilters = viewModel::clearFilters,
+                    onRetryMore = viewModel::retryMore,
+                    onOpen = { channel ->
+                        viewModel.open(channel)
+                        rootNavController.navigate(Route.Player)
+                    },
+                    onOpenRecent = { channel ->
+                        viewModel.openRecent(channel)
+                        rootNavController.navigate(Route.Player)
+                    },
+                    onReorder = { rootNavController.navigate(Route.Favorites) },
+                    onFavoriteClick = viewModel::toggleFavorite,
+                    onCommunityClick = viewModel::toggleInCommunity,
+                    menuFor = { channel ->
+                        ChannelMenu(
+                            onHide = { viewModel.hide(channel) },
+                            onToggleWorking = { viewModel.toggleWorking(channel) },
+                            onReport = { uriHandler.openUri(viewModel.reportUrl(channel)) },
+                        )
+                    },
+                )
+            }
         }
     }
 }
@@ -250,12 +264,29 @@ private fun LazyGridScope.channelSections(
     if (uiState.recent.isNotEmpty()) {
         fullWidthItem(key = "recent") {
             Column(modifier = Modifier.animateItem()) {
-                SectionTitle(stringResource(Res.string.recently_watched))
+                Row(
+                    modifier = Modifier.padding(top = 8.dp, start = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_history),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text = stringResource(Res.string.continue_watching),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
                 LazyRow(
                     modifier = Modifier.bleedHorizontally(GridPadding),
                     // Leaves room for the focused card to grow without being cut off.
-                    contentPadding = PaddingValues(horizontal = GridPadding, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(horizontal = GridPadding, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(uiState.recent, key = { it.id }) { channel ->
                         RecentChannelCard(

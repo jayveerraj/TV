@@ -15,6 +15,10 @@ fun NavigationScreenRoot(
         NavHost(
             navController = rootNavController,
             startDestination = Route.Home,
+            enterTransition = { screenEnter(forward = true) },
+            exitTransition = { screenExit(forward = true) },
+            popEnterTransition = { screenEnter(forward = false) },
+            popExitTransition = { screenExit(forward = false) },
         ) {
             navGraphBuilder(
                 rootNavController = rootNavController,
